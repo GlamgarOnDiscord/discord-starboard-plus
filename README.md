@@ -4,73 +4,43 @@
 [![npm downloads](https://img.shields.io/npm/dm/discord-starboard-plus.svg?style=flat-square)](https://www.npmjs.com/package/discord-starboard-plus)
 [![GitHub license](https://img.shields.io/github/license/GlamgarOnDiscord/discord-starboard-plus.svg?style=flat-square)](https://github.com/GlamgarOnDiscord/discord-starboard-plus/blob/master/LICENSE)
 
+> A modern, TypeScript-first starboard system for Discord.js v14.25+. Highlight your community's favorite messages with customizable starboards, per-guild configuration, and Components V2 support.
 
-> Effortlessly highlight your community's favorite messages with customizable starboards. Pin and celebrate standout content, tailor reaction requirements, add personalized messages, and enjoy detailed logging. Showcase your server's best moments and engage with members like never before. Turn your Discord server into a star-studded community with Starboard Plus!
-
-> BIG UPDATES : New edit message system, more configuration, add message, image, custom emoji and videos !
+> UPDATED ON 20/12/2025
 
 ## 🪐 Table of Contents
-- 📑 [Overview](#-overview)
-- 🚀 [Features](#-features)
-- 🏗️ [Project Structure](#-project-structure)
-- 🧩 [Modules](#-modules)
-- 🛠️ [Getting Started](#-getting-started)
-  - 🔌 [Prerequisites](#-prerequisites)
-  - ⬇️ [Installation](#-installation)
-- 📖 [Usage](#-usage)
-- 🧪 [Running Tests](#-running-tests)
-- ⚡ [To-do](#-to-do)
-- 🤝 [Contributing](#-contributing)
-- 📄 [License](#-license)
-- 👏 [Credits](#-credits)
-
-
-## 📑 Overview
-The Discord Starboard Plus is a powerful and customizable Discord bot module that allows you to create starboards for your server. Whether you want to highlight memorable messages, pin important content, or engage with your community, Starboard Plus has got you covered. With features like customizable star emojis, reaction requirements, personalized messages, and detailed logging, you can easily turn your server into a star-studded community.
-
+- [Features](#-features)
+- [Installation](#-installation)
+- [Usage](#-usage)
+- [Options](#-options)
+- [Per-Guild Configuration](#-per-guild-configuration)
+- [Components V2](#-components-v2)
+- [TypeScript](#-typescript)
+- [Contributing](#-contributing)
+- [License](#-license)
 
 ## 🚀 Features
-- **Customizable Starboards:** Create multiple starboards with different settings to highlight various types of content.
-- **Reaction Requirements:** Set the number of reactions required for a message to appear on the starboard.
-- **Personalized Messages:** Add custom messages to your starboard entries to engage with your community.
-- **Logging:** Detailed logging options to keep track of starred messages and bot actions.
-- **Ignore Configuration:** Configure which channels or guilds to ignore when monitoring reactions.
+- **TypeScript Support** - Full type definitions included
+- **Per-Guild Configuration** - Different settings for each server
+- **Components V2** - Modern Discord UI with containers and media galleries
+- **Smart Search** - Paginated search (500+ messages) with ID-based matching
+- **GIF & Video Support** - Properly handles all media types
+- **Memory Safe** - Proper event listener cleanup with `destroy()` method
+- **Custom Emojis** - Use any emoji for starring messages
 
-
-## 🏗️ Project Structure
-Your package directory structure should resemble the following:
-
-```bash
-discord-starboard-plus/
-├── src/
-│ ├── starboard.js
-├── exemple.js
-├── package.json
-└── README.md
-```
-
-## 🧩 Modules
-- `starboard.js`: The main module containing the Starboard class and logic for managing starboards.
-
-## 🛠️ Getting Started
-
-### 🔌 Prerequisites
-Before you begin, ensure you have the following prerequisites:
-- Node.js installed on your machine.
-
-### ⬇️ Installation
-1. Install the `discord-starboard-plus` package using npm:
+## ⬇️ Installation
 
 ```sh
 npm install discord-starboard-plus
 ```
 
-### 📖 Usage
-To use Discord Starboard Plus in your bot, you need to create an instance of the Starboard class and pass the necessary options.
+**Requirements:** Node.js 18+ and discord.js 14.25+
+
+## 📖 Usage
 
 ```js
-const { Client, GatewayIntentBits } = require('discord.js');
-const Starboard = require('discord-starboard-plus'); // Import module
+const { Client, GatewayIntentBits, Partials } = require('discord.js');
+const { Starboard } = require('discord-starboard-plus');
 
 const client = new Client({
   intents: [
@@ -78,43 +48,96 @@ const client = new Client({
     GatewayIntentBits.GuildMessages,
     GatewayIntentBits.GuildMessageReactions,
     GatewayIntentBits.MessageContent,
-    GatewayIntentBits.GuildMembers,
-    GatewayIntentBits.GuildPresences,
   ],
+  partials: [Partials.Message, Partials.Channel, Partials.Reaction],
 });
 
-const starboardOptions = {
-  starboardChannelID: 'YOUR_STARBOARD_CHANNEL_ID',
-  requiredReactions: 1, // Default : '1'
-  starEmoji: 'STAR_EMOJI' // Default : '⭐' (for custom emoji need to use only name of emoji)
-  // Add other options as needed see all options in the src/starboard.js file
-};
-
 client.once('ready', () => {
-  console.log(`Logged in as ${client.user.tag}`);
-  const starboard = new Starboard(client, starboardOptions);
+  const starboard = new Starboard(client, {
+    starboardChannelID: 'YOUR_CHANNEL_ID',
+    requiredReactions: 3,
+    starEmoji: '⭐',
+    useComponentsV2: true,
+  });
 });
 
 client.login('YOUR_BOT_TOKEN');
 ```
 
-### 🧪 Running Tests
-Tests for Discord Starboard Plus can be run using a testing framework like Mocha or Jest. Make sure to set up appropriate testing scenarios and assertions for your specific use case.
+## ⚙️ Options
 
-## ⚡ TO-DO 
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `starboardChannelID` | `string` | *required* | Channel ID for starboard posts |
+| `requiredReactions` | `number` | `1` | Minimum reactions to post |
+| `starEmoji` | `string` | `'⭐'` | Emoji to watch for |
+| `ignoreBots` | `boolean` | `true` | Ignore bot reactions |
+| `ignoreSelf` | `boolean` | `false` | Ignore author self-reactions |
+| `ignoredChannels` | `string[]` | `[]` | Channel IDs to ignore |
+| `ignoreGuilds` | `string[]` | `[]` | Guild IDs to ignore |
+| `updateOnReaction` | `boolean` | `true` | Update count on reaction change |
+| `logActions` | `boolean` | `true` | Log to console |
+| `embedColor` | `number` | `0xFFAC33` | Embed color (hex) |
+| `maxAttachments` | `number` | `4` | Max attachments to show |
+| `allowNSFW` | `boolean` | `false` | Allow NSFW channel messages |
+| `jumpToMessage` | `boolean` | `true` | Add jump link |
+| `showMessageDate` | `boolean` | `true` | Show message date |
+| `maxSearchDepth` | `number` | `500` | Max messages to search |
+| `useComponentsV2` | `boolean` | `false` | Use Discord Components V2 |
 
-- [x] Add custom options.
-- [x] Create README.
-- [x] Add starboard with image and new options.
-- [x] Add new embed message.
-- [x] Patch configurations.
-- [x] Patch edit embed message.
-- [x] Adding videos, image, custom emoji.
-- [ ] Enable ignore guilds configuration and add more.
+## 🌐 Per-Guild Configuration
+
+```js
+const starboard = new Starboard(client, defaultOptions);
+
+// Set custom config for a specific guild
+starboard.setGuildConfig('GUILD_ID', {
+  starboardChannelID: 'DIFFERENT_CHANNEL_ID',
+  requiredReactions: 5,
+  starEmoji: '🌟',
+});
+
+// Get guild config
+const config = starboard.getGuildConfig('GUILD_ID');
+
+// Remove custom config (falls back to defaults)
+starboard.removeGuildConfig('GUILD_ID');
+```
+
+## 🎨 Components V2
+
+Enable modern Discord UI with containers, sections, and media galleries (discord.js 14.19+):
+
+```js
+new Starboard(client, {
+  starboardChannelID: 'YOUR_CHANNEL_ID',
+  useComponentsV2: true,
+});
+```
+
+## 📘 TypeScript
+
+```ts
+import { Starboard, StarboardOptions } from 'discord-starboard-plus';
+
+const options: StarboardOptions = {
+  starboardChannelID: '123456789',
+  requiredReactions: 3,
+};
+
+const starboard = new Starboard(client, options);
+```
+
+## 🧹 Cleanup
+
+```js
+// Remove event listeners on shutdown
+starboard.destroy();
+```
 
 ## 🤝 Contributing
 
-Contributions are welcome! If you have any ideas, bug reports, or feature requests, please open an issue or submit a pull request in github repo.
+Contributions are welcome! Open an issue or submit a pull request on [GitHub](https://github.com/GlamgarOnDiscord/discord-starboard-plus).
 
 ## 📄 License
 
@@ -122,5 +145,4 @@ This project is licensed under the MIT License - see the LICENSE file for detail
 
 ## 👏 Credits
 
-> All rights to this project are owned and all created by glamgar.
-
+> Created by [glamgar](https://github.com/GlamgarOnDiscord)
